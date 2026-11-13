@@ -460,7 +460,7 @@ export async function POST(request: NextRequest) {
   const metaConfig = getMetaConfig();
   if (!metaConfig.configured) {
     return NextResponse.json(
-      { error: "Meta AI is not configured. Set MODEL_API_KEY or SEMANTIC_JUDGE_API_KEY on the server." },
+      { error: "No AI model provider is configured. Set XAI_API_KEY, MODEL_API_KEY, or SEMANTIC_JUDGE_API_KEY on the server." },
       { status: 503 }
     );
   }
@@ -473,7 +473,7 @@ export async function POST(request: NextRequest) {
       ? !/^muse-(?:spark|wonder)-[\w.-]+$/.test(requestedModel)
       : requestedModel !== metaConfig.model)
   )) {
-    return NextResponse.json({ error: "The selected model is not available from the configured Meta provider." }, { status: 400 });
+    return NextResponse.json({ error: "The selected model is not available from the configured AI provider." }, { status: 400 });
   }
   const model = typeof requestedModel === "string" ? requestedModel : metaConfig.model;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
@@ -638,7 +638,7 @@ export async function POST(request: NextRequest) {
       if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
         return NextResponse.json(
           {
-            error: "Meta AI took too long to respond. Try a shorter prompt or fewer tools.",
+            error: "The configured AI provider took too long to respond. Try a shorter prompt or fewer tools.",
             runId,
             calls,
             aiUsage: { used: aiRequestsUsed, limit: aiRequestLimit },
@@ -648,7 +648,7 @@ export async function POST(request: NextRequest) {
       }
       console.error("MockAgent playground: Meta model request failed", error);
       return NextResponse.json(
-        { error: "Could not connect to the configured Meta model provider.", runId, calls, aiUsage: { used: aiRequestsUsed, limit: aiRequestLimit } },
+        { error: "Could not connect to the configured AI model provider.", runId, calls, aiUsage: { used: aiRequestsUsed, limit: aiRequestLimit } },
         { status: 502 }
       );
     }
@@ -657,7 +657,7 @@ export async function POST(request: NextRequest) {
       console.error("MockAgent playground: Meta model provider returned HTTP", upstreamResponse.status);
       return NextResponse.json(
         {
-          error: "Meta AI could not complete the run. Check the server configuration and try again.",
+          error: "The configured AI provider could not complete the run. Check the server configuration and try again.",
           runId,
           calls,
           aiUsage: { used: aiRequestsUsed, limit: aiRequestLimit },

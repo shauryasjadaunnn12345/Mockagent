@@ -17,8 +17,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function getDemoFailureMessage(error: unknown, phase: string): string {
   const message = error instanceof Error ? error.message : "";
-  const provider = message.match(/(Meta AI|Meta Model API|Baseten|Gemini) HTTP \d{3}/)?.[1];
-  const status = message.match(/(?:Meta AI|Meta Model API|Baseten|Gemini) HTTP (\d{3})/)?.[1];
+  const provider = message.match(/(Grok|Meta AI|Meta Model API|Baseten|Gemini) HTTP \d{3}/)?.[1];
+  const status = message.match(/(?:Grok|Meta AI|Meta Model API|Baseten|Gemini) HTTP (\d{3})/)?.[1];
   if (status === "429" && provider && provider !== "Meta AI" && provider !== "Meta Model API") {
     return `${provider} is also rate-limiting requests. Check its quota, then try again.`;
   }
@@ -94,7 +94,7 @@ export async function POST() {
   const { configured, model: configuredModel } = getMetaConfig();
   let model = configuredModel;
   if (!configured) {
-    return NextResponse.json({ error: "Meta AI is not configured." }, { status: 503 });
+    return NextResponse.json({ error: "No AI model provider is configured." }, { status: 503 });
   }
 
   const aiRequestLimit = aiMonthlyRequestLimit(workspace.plan, workspace.subscription_status);

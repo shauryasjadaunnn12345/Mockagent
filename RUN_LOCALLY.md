@@ -37,10 +37,11 @@ describes each variable and which features need it.
 
 At minimum, configure Supabase URL, anon key, service-role key, and
 `NEXT_PUBLIC_APP_URL=http://localhost:3000` for a usable authenticated
-dashboard. Configure either `MODEL_API_KEY` for the first-party Meta Model API
-or the documented Baseten-compatible provider variables for Meta-powered
-features. Keep server secrets out of client-prefixed environment variables and
-never commit `.env.local`.
+dashboard. Configure `XAI_API_KEY` for Grok (the default model is
+`grok-4.7`), or use `MODEL_API_KEY` for the first-party Meta Model API or the
+documented Baseten-compatible provider variables. Grok takes precedence when
+multiple providers are configured. Keep server secrets out of client-prefixed
+environment variables and never commit `.env.local`.
 
 ## 3. Prepare the database
 

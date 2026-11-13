@@ -131,7 +131,7 @@ make model output deterministic or recreate external services.
 
 ## Meta AI and data boundaries
 
-Meta-compatible provider calls support tool generation, regression-case
+Configured AI provider calls support tool generation, regression-case
 generation, explanations, contract review, semantic evaluation, and the
 Playground. Native first-party Model API Playground runs use Responses API
 tool turns and encrypted reasoning replay. Provider keys are server-side.

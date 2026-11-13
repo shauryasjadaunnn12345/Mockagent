@@ -12,12 +12,12 @@ export async function GET() {
     error: authError,
   } = await supabase.auth.getUser();
   if (authError || !user) {
-    return NextResponse.json({ error: "Sign in to view available Meta models." }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to view the configured model." }, { status: 401 });
   }
 
   const config = getMetaConfig();
   if (!config.configured) {
-    return NextResponse.json({ error: "Meta AI is not configured." }, { status: 503 });
+    return NextResponse.json({ error: "No AI model provider is configured." }, { status: 503 });
   }
   try {
     const models = await listMetaModels(AbortSignal.timeout(10_000));
@@ -29,7 +29,7 @@ export async function GET() {
       headers: { "Cache-Control": "private, max-age=60" },
     });
   } catch (error) {
-    console.error("MockAgent Meta model catalog: request failed", error);
-    return NextResponse.json({ error: "Could not load the Meta model catalog." }, { status: 502 });
+    console.error("MockAgent model catalog: request failed", error);
+    return NextResponse.json({ error: "Could not load the configured model." }, { status: 502 });
   }
 }

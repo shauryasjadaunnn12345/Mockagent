@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "This run has no readable failed checks to explain." }, { status: 409 });
   }
   const { configured, model } = getMetaConfig();
-  if (!configured) return NextResponse.json({ error: "Meta AI is not configured." }, { status: 503 });
+  if (!configured) return NextResponse.json({ error: "No AI model provider is configured." }, { status: 503 });
 
   const admin = createAdminClient();
   const { data: workspace, error: workspaceError } = await admin

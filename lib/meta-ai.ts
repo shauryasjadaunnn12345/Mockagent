@@ -1,28 +1,41 @@
-// Centralized Meta AI integration with compatible-provider fallbacks.
+// Centralized AI provider integration with compatible-provider fallbacks.
 
 export const META_DEFAULT_MODEL = "meta-models/muse-spark-open-1026";
 export const META_DEFAULT_BASE_URL = "https://inference.baseten.co/v1";
 export const META_MODEL_API_DEFAULT_MODEL = "muse-spark-1.3";
 export const META_MODEL_API_DEFAULT_BASE_URL = "https://api.meta.ai/v1";
+export const XAI_DEFAULT_MODEL = "grok-4.7";
+export const XAI_DEFAULT_BASE_URL = "https://api.x.ai/v1";
 
-export type MetaProvider = "meta-model-api" | "baseten" | "unconfigured";
+export type MetaProvider = "xai" | "meta-model-api" | "baseten" | "unconfigured";
 
 export function getMetaConfig() {
+  const xaiApiKey = process.env.XAI_API_KEY?.trim() ?? "";
   const nativeApiKey = process.env.MODEL_API_KEY?.trim() ?? "";
   const basetenApiKey = process.env.SEMANTIC_JUDGE_API_KEY?.trim() ?? "";
-  const provider: MetaProvider = nativeApiKey
-    ? "meta-model-api"
-    : basetenApiKey
-      ? "baseten"
-      : "unconfigured";
-  const apiKey = provider === "meta-model-api" ? nativeApiKey : basetenApiKey;
-  const model = provider === "meta-model-api"
-    ? process.env.META_MODEL?.trim() || META_MODEL_API_DEFAULT_MODEL
-    : process.env.SEMANTIC_JUDGE_MODEL?.trim() || META_DEFAULT_MODEL;
+  const provider: MetaProvider = xaiApiKey
+    ? "xai"
+    : nativeApiKey
+      ? "meta-model-api"
+      : basetenApiKey
+        ? "baseten"
+        : "unconfigured";
+  const apiKey = provider === "xai"
+    ? xaiApiKey
+    : provider === "meta-model-api"
+      ? nativeApiKey
+      : basetenApiKey;
+  const model = provider === "xai"
+    ? process.env.XAI_MODEL?.trim() || XAI_DEFAULT_MODEL
+    : provider === "meta-model-api"
+      ? process.env.META_MODEL?.trim() || META_MODEL_API_DEFAULT_MODEL
+      : process.env.SEMANTIC_JUDGE_MODEL?.trim() || META_DEFAULT_MODEL;
   const baseUrl = (
-    provider === "meta-model-api"
-      ? process.env.META_MODEL_API_BASE_URL?.trim() || META_MODEL_API_DEFAULT_BASE_URL
-      : process.env.SEMANTIC_JUDGE_BASE_URL?.trim() || META_DEFAULT_BASE_URL
+    provider === "xai"
+      ? process.env.XAI_API_BASE_URL?.trim() || XAI_DEFAULT_BASE_URL
+      : provider === "meta-model-api"
+        ? process.env.META_MODEL_API_BASE_URL?.trim() || META_MODEL_API_DEFAULT_BASE_URL
+        : process.env.SEMANTIC_JUDGE_BASE_URL?.trim() || META_DEFAULT_BASE_URL
   ).replace(/\/+$/, "");
   return { apiKey, model, baseUrl, provider, configured: Boolean(apiKey) };
 }
@@ -101,7 +114,11 @@ export async function metaChatCompletion(opts: {
   }
   if (!res.ok) {
     const t = await res.text().catch(() => "");
-    const provider = config.provider === "baseten" ? "Baseten" : "Meta AI";
+    const provider = config.provider === "xai"
+      ? "Grok"
+      : config.provider === "baseten"
+        ? "Baseten"
+        : "Meta AI";
     throw new Error(`${provider} HTTP ${res.status}: ${t.slice(0,200)}`);
   }
   return (await res.json()) as unknown;
@@ -175,7 +192,7 @@ export async function metaResponsesCompletion(
 export async function listMetaModels(signal?: AbortSignal): Promise<string[]> {
   const config = getMetaConfig();
   if (!config.configured) throw new Error("Meta AI is not configured.");
-  if (config.provider === "baseten") return [config.model];
+  if (config.provider === "xai" || config.provider === "baseten") return [config.model];
 
   const response = await fetch(`${config.baseUrl}/models`, {
     method: "GET",

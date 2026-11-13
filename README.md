@@ -56,8 +56,8 @@ For the full documentation map, see [docs/README.md](./docs/README.md).
 | Semantic QA and assistant | Judges answer support against supplied tool evidence or responds to the user's question. | Treat model output as fallible; review the supplied evidence and rationale. |
 
 Tool definitions, prompts, and applicable run evidence are sent to the configured
-Meta-compatible provider. See [Meta AI Tool Studio](#meta-ai-tool-studio) for
-provider configuration and data-flow details.
+AI provider. See [Meta AI Tool Studio](#meta-ai-tool-studio) for provider
+configuration and data-flow details.
 
 ### Why MockAgent
 
@@ -233,26 +233,27 @@ Review and edit the JSON, then create the tool; the normal server-side tool
 validation and workspace plan limits apply again when it is saved.
 
 Tool generation, the dashboard assistant, regression-case generation,
-failure explanations, and Semantic QA use the configured Meta model provider.
-For direct first-party Meta Model API access, set `MODEL_API_KEY`; MockAgent
-then uses `https://api.meta.ai/v1` and `muse-spark-1.3` by default. `META_MODEL`
-can select another Muse Spark or Muse Wonder text model. The Playground queries
-Meta's authenticated `/models` catalog and exposes the available models in its
-model selector. Model API keys stay server-side.
+failure explanations, Semantic QA, and the Agent Playground use the configured
+AI model provider. To use Grok, set the server-side `XAI_API_KEY`; MockAgent
+uses `https://api.x.ai/v1` and `grok-4.7` by default. `XAI_MODEL` can select
+another xAI text model. If Grok is not configured, set `MODEL_API_KEY` for the
+first-party Meta Model API; `META_MODEL` can select another Muse Spark or Muse
+Wonder text model. Otherwise, the Baseten-compatible variables remain
+supported. Grok takes precedence when multiple providers are configured.
+Provider API keys stay server-side.
 
 The Agent Playground uses Meta's Responses API for native Model API
 configurations. It executes developer-defined mock tools itself, returns each
 tool result to Muse, and replays encrypted reasoning items between turns with
 `store: false` so conversation state is not stored by the model API. Every
-model turn still consumes one workspace AI request. The Responses API provides
-the tool-use loop with reasoning continuity; other Meta-powered features use
-the compatible chat-completions endpoint.
+model turn still consumes one workspace AI request. Grok and Baseten use the
+OpenAI-compatible chat-completions endpoint for tool calls.
 
 For existing deployments or hosted open-weight inference, the
 `SEMANTIC_JUDGE_BASE_URL`, `SEMANTIC_JUDGE_API_KEY`, and
 `SEMANTIC_JUDGE_MODEL` variables remain supported as a Baseten-compatible
-fallback (defaulting to Muse Spark Open). If both providers are configured,
-`MODEL_API_KEY` takes precedence. Generated content is a draft and should be
+fallback (defaulting to Muse Spark Open). Provider precedence is Grok, then
+first-party Meta, then Baseten. Generated content is a draft and should be
 reviewed before use.
 
 ### Regression tests

@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
   }
   const { configured, model } = getMetaConfig();
   if (!configured) {
-    return NextResponse.json({ error: "Meta AI is not configured." }, { status: 503 });
+    return NextResponse.json({ error: "No AI model provider is configured." }, { status: 503 });
   }
 
   const { data: tools, error: toolsError } = await supabase

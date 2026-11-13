@@ -16,6 +16,7 @@ import {
   type SemanticEvaluation,
   type SemanticCallEvidence,
 } from "@/lib/semantic-evaluation";
+import { getMetaConfig } from "@/lib/meta-ai";
 import { enforceAIRequestBudget } from "@/lib/ai-usage";
 import type { Json } from "@/types/database";
 
@@ -183,11 +184,11 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     : null;
   const passed = literalPassed ?? false;
   let semanticEvaluation: SemanticEvaluation;
+  const { configured: semanticJudgeConfigured } = getMetaConfig();
   if (
     semanticCriteria &&
     semanticEvidence.length > 0 &&
-    process.env.SEMANTIC_JUDGE_API_KEY?.trim() &&
-    process.env.SEMANTIC_JUDGE_MODEL?.trim()
+    semanticJudgeConfigured
   ) {
     const budget = await enforceAIRequestBudget(supabase, tool.workspace_id);
     if (budget.response) {

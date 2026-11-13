@@ -87,7 +87,7 @@ export function AgentPlayground({
         if (!response.ok) {
           const error = body && typeof body === "object" && typeof (body as Record<string, unknown>).error === "string"
             ? (body as { error: string }).error
-            : "Could not load available Meta models.";
+            : "Could not load the configured model.";
           throw new Error(error);
         }
         return body;
@@ -96,7 +96,7 @@ export function AgentPlayground({
         if (!active || !body || typeof body !== "object") return;
         const record = body as Record<string, unknown>;
         if (!Array.isArray(record.models) || !record.models.every((model) => typeof model === "string")) {
-          throw new Error("Meta model catalog returned an invalid response.");
+          throw new Error("Model catalog returned an invalid response.");
         }
         const models = record.models as string[];
         setAvailableModels(models);
@@ -106,7 +106,7 @@ export function AgentPlayground({
         setSelectedModel(preferred);
       })
       .catch((error: unknown) => {
-        if (active) setModelCatalogError(error instanceof Error ? error.message : "Could not load Meta models.");
+        if (active) setModelCatalogError(error instanceof Error ? error.message : "Could not load the configured model.");
       })
       .finally(() => {
         if (active) setModelCatalogLoading(false);
@@ -229,13 +229,13 @@ export function AgentPlayground({
           Agent Playground
         </CardTitle>
         <p className="text-sm text-slate-500">
-          Run a Meta-powered agent against your active mock tools. Each call goes through the normal MockAgent gateway and appears in Execution Logs. API keys are entered for this run only and are never sent to the model.
+          Run an AI-powered agent against your active mock tools. Each call goes through the normal MockAgent gateway and appears in Execution Logs. API keys are entered for this run only and are never sent to the model.
         </p>
       </CardHeader>
       <CardContent>
         {!metaConfigured ? (
           <p role="alert" className="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
-            Meta AI is not configured for this deployment. Configure the server-side model provider to run the Playground.
+            No AI model provider is configured for this deployment. Set XAI_API_KEY, MODEL_API_KEY, or SEMANTIC_JUDGE_API_KEY on the server to run the Playground.
           </p>
         ) : selectableTools.length === 0 ? (
           <p className="rounded-md bg-slate-50 p-4 text-sm text-slate-600">
@@ -244,12 +244,12 @@ export function AgentPlayground({
         ) : (
           <form onSubmit={runAgent} className="space-y-4">
             {modelCatalogLoading && (
-              <p role="status" aria-live="polite" className="text-xs text-slate-500">Loading available Meta models…</p>
+              <p role="status" aria-live="polite" className="text-xs text-slate-500">Loading configured model…</p>
             )}
             {availableModels.length > 1 && (
               <div className="space-y-1.5">
                 <label htmlFor="agent-playground-model" className="text-sm font-medium text-slate-800">
-                  Meta model
+                  Model
                 </label>
                 <select
                   id="agent-playground-model"
@@ -261,13 +261,13 @@ export function AgentPlayground({
                   {availableModels.map((model) => <option key={model} value={model}>{model}</option>)}
                 </select>
                 <p className="text-xs text-slate-500">
-                  Muse Spark is the balanced default; Muse Wonder models may provide deeper reasoning and may have different access or cost.
+                  Select an available model from the configured provider.
                 </p>
               </div>
             )}
             {modelCatalogError && (
               <p role="status" className="text-xs text-amber-700">
-                Could not load the Meta model catalog; the server-configured default will be used. {modelCatalogError}
+                Could not load the model catalog; the server-configured default will be used. {modelCatalogError}
               </p>
             )}
             <fieldset className="space-y-2">

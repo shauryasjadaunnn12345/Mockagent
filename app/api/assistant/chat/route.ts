@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
   const metaConfig = getMetaConfig();
   if (!metaConfig.configured) {
     return NextResponse.json(
-      { error: "Meta AI is not configured. Set MODEL_API_KEY or SEMANTIC_JUDGE_API_KEY on the server." },
+      { error: "No AI model provider is configured. Set XAI_API_KEY, MODEL_API_KEY, or SEMANTIC_JUDGE_API_KEY on the server." },
       { status: 503 }
     );
   }

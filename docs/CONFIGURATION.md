@@ -30,9 +30,18 @@ database migration.
 | `UPSTASH_REDIS_REST_TOKEN` | Server-side Upstash credential. |
 | `CRON_SECRET` | Secret used to authorize the scheduled log-cleanup endpoint. Configure it to match the deployment's scheduled job. |
 
-## Meta-compatible model provider
+## AI model provider
 
-The first-party Meta Model API is preferred when configured:
+Grok is preferred when `XAI_API_KEY` is configured. The xAI-compatible chat
+completions endpoint powers AI-assisted features and the Agent Playground:
+
+| Variable | Purpose |
+|---|---|
+| `XAI_API_KEY` | Server-side xAI credential. Keep it out of browser/client variables. |
+| `XAI_MODEL` | xAI model identifier; defaults to `grok-4.7`. |
+| `XAI_API_BASE_URL` | xAI API base URL; defaults to `https://api.x.ai/v1`. |
+
+If Grok is not configured, the first-party Meta Model API is used when configured:
 
 | Variable | Purpose |
 |---|---|
@@ -40,7 +49,8 @@ The first-party Meta Model API is preferred when configured:
 | `META_MODEL` | Default Muse model; the example default is `muse-spark-1.3`. |
 | `META_MODEL_API_BASE_URL` | Model API base URL; the example default is `https://api.meta.ai/v1`. |
 
-If `MODEL_API_KEY` is not set, the compatible provider variables can be used:
+If neither `XAI_API_KEY` nor `MODEL_API_KEY` is set, the compatible provider
+variables can be used:
 
 | Variable | Purpose |
 |---|---|
@@ -54,6 +64,7 @@ the Gemini model and defaults to `gemini-3.8-flash`. If Gemini is not
 configured, the demo falls back to the compatible provider above. These
 Gemini variables do not change the provider used by other AI features.
 
+Provider precedence is Grok, then the first-party Meta Model API, then Baseten.
 The configured provider powers AI-assisted tool and regression drafts,
 explanations, contract review, semantic evaluation, and Playground runs.
 Requests send the relevant prompts, tool definitions, and run evidence to the
