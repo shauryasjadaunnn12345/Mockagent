@@ -246,8 +246,9 @@ The Agent Playground uses Meta's Responses API for native Model API
 configurations. It executes developer-defined mock tools itself, returns each
 tool result to Muse, and replays encrypted reasoning items between turns with
 `store: false` so conversation state is not stored by the model API. Every
-model turn still consumes one workspace AI request. Grok and Baseten use the
-OpenAI-compatible chat-completions endpoint for tool calls.
+model turn still consumes one workspace AI request. Grok uses xAI's Responses
+API with encrypted reasoning replay; Baseten uses chat completions for tool
+calls.
 
 For existing deployments or hosted open-weight inference, the
 `SEMANTIC_JUDGE_BASE_URL`, `SEMANTIC_JUDGE_API_KEY`, and

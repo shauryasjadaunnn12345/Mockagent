@@ -74,6 +74,37 @@ export async function metaChatCompletion(opts: {
 }) {
   const config = getMetaConfig();
   if (!config.apiKey) throw new Error("Meta AI provider is not configured.");
+  if (config.provider === "xai") {
+    const body: Record<string, unknown> = {
+      model: opts.model ?? config.model,
+      input: opts.messages,
+      store: false,
+      include: ["reasoning.encrypted_content"],
+      reasoning: { effort: "medium" },
+      temperature: opts.temperature ?? 0.7,
+    };
+    if (opts.jsonMode) body.text = { format: { type: "json_object" } };
+    if (opts.maxTokens) body.max_output_tokens = opts.maxTokens;
+    const response = await fetch(`${config.baseUrl}/responses`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: opts.signal,
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      throw new Error(`Grok HTTP ${response.status}: ${text.slice(0, 200)}`);
+    }
+    const result: unknown = await response.json();
+    if (!isRecord(result) || !Array.isArray(result.output)) {
+      throw new Error("Grok returned an invalid Responses API result.");
+    }
+    const content = typeof result.output_text === "string"
+      ? result.output_text
+      : getResponsesOutputText(result.output);
+    return { choices: [{ message: { content } }] };
+  }
+
   const body: Record<string, unknown> = {
     model: opts.model ?? config.model,
     temperature: opts.temperature ?? 0,
@@ -114,11 +145,7 @@ export async function metaChatCompletion(opts: {
   }
   if (!res.ok) {
     const t = await res.text().catch(() => "");
-    const provider = config.provider === "xai"
-      ? "Grok"
-      : config.provider === "baseten"
-        ? "Baseten"
-        : "Meta AI";
+    const provider = config.provider === "baseten" ? "Baseten" : "Meta AI";
     throw new Error(`${provider} HTTP ${res.status}: ${t.slice(0,200)}`);
   }
   return (await res.json()) as unknown;
@@ -150,8 +177,23 @@ export async function metaResponsesCompletion(
   opts: MetaResponseInput,
 ): Promise<MetaResponseResult> {
   const config = getMetaConfig();
-  if (config.provider !== "meta-model-api") {
-    throw new Error("Meta Responses API requires MODEL_API_KEY and the Meta Model API provider.");
+  if (config.provider !== "meta-model-api" && config.provider !== "xai") {
+    throw new Error("Responses API requires a configured Meta Model API or Grok provider.");
+  }
+  const requestBody: Record<string, unknown> = {
+    model: opts.model ?? config.model,
+    instructions: opts.instructions,
+    input: opts.input,
+    tools: opts.tools,
+    tool_choice: "auto",
+    parallel_tool_calls: false,
+    store: false,
+    include: ["reasoning.encrypted_content"],
+    max_output_tokens: opts.maxOutputTokens ?? 1200,
+  };
+  if (config.provider === "xai") {
+    requestBody.reasoning = { effort: "high" };
+    requestBody.temperature = 0.7;
   }
   const response = await fetch(`${config.baseUrl}/responses`, {
     method: "POST",
@@ -159,22 +201,13 @@ export async function metaResponsesCompletion(
       Authorization: ["Bearer", config.apiKey].join(" "),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model: opts.model ?? config.model,
-      instructions: opts.instructions,
-      input: opts.input,
-      tools: opts.tools,
-      tool_choice: "auto",
-      parallel_tool_calls: false,
-      store: false,
-      include: ["reasoning.encrypted_content"],
-      max_output_tokens: opts.maxOutputTokens ?? 1200,
-    }),
+    body: JSON.stringify(requestBody),
     signal: opts.signal,
   });
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    throw new Error(`Meta Model API HTTP ${response.status}: ${text.slice(0, 200)}`);
+    const provider = config.provider === "xai" ? "Grok" : "Meta Model API";
+    throw new Error(`${provider} HTTP ${response.status}: ${text.slice(0, 200)}`);
   }
 
   const body: unknown = await response.json();

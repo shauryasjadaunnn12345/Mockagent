@@ -1512,7 +1512,7 @@ export function RegressionSuitesPanel({
             <div className="min-w-0">
               <h3 id="mockagent-demo-title" className="text-sm font-semibold text-violet-950">60-second Meta coverage demo</h3>
               <p className="mt-1 text-sm text-slate-600">
-                Watch a scripted flawed agent hit the delayed-order edge case, ask Meta to explain and draft a regression case, then confirm it and rerun the corrected sample agent.
+                Watch a scripted flawed agent hit the delayed-order edge case, ask the configured AI provider to explain and draft a regression case, then confirm it and rerun the corrected sample agent.
               </p>
             </div>
             <Button
@@ -1566,7 +1566,7 @@ export function RegressionSuitesPanel({
                   </div>
                 </li>
                 <li className="rounded bg-slate-50 p-3">
-                  <p className="text-xs font-semibold text-slate-800">2 · Meta explanation</p>
+                  <p className="text-xs font-semibold text-slate-800">2 · AI explanation</p>
                   {demo.status === "analyzing" ? (
                     <p className="mt-2 text-xs text-slate-500">Sending the fixed demo evidence to Meta…</p>
                   ) : demo.explanation ? (
@@ -1576,7 +1576,7 @@ export function RegressionSuitesPanel({
                       {demo.aiUsage && <p className="mt-2 text-[11px] text-slate-500">AI usage: {demo.aiUsage.used}/{demo.aiUsage.limit}</p>}
                     </>
                   ) : (
-                    <p className="mt-2 text-xs text-slate-500">Run the demo to ask Meta for an evidence-linked explanation and case draft.</p>
+                    <p className="mt-2 text-xs text-slate-500">Run the demo to ask the configured AI provider for an evidence-linked explanation and case draft.</p>
                   )}
                 </li>
                 <li className="rounded bg-slate-50 p-3">
@@ -2482,7 +2482,7 @@ export function RegressionSuitesPanel({
                         variant="outline"
                         onClick={() => startAutoImprove(suite)}
                         disabled={runningSuiteId !== null || isPending || autoImprove?.status === "review" || autoImprove?.status === "running"}
-                        title="Run baseline cases, then ask Meta to draft tests for uncovered behavior"
+                        title="Run baseline cases, then ask the configured AI provider to draft tests for uncovered behavior"
                       >
                         <Sparkles className="h-4 w-4" />
                         Auto-improve

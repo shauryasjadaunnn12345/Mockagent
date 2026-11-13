@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { enforceAIRequestBudget } from "@/lib/ai-usage";
 import { aiMonthlyRequestLimit } from "@/lib/billing";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { getMetaConfig } from "@/lib/meta-ai";
+import { getMetaConfig, metaChatCompletion } from "@/lib/meta-ai";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -70,8 +70,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { apiKey, baseUrl, model } = metaConfig;
-
   const { data: settings, error: settingsError } = await supabase
     .from("user_settings")
     .select("current_workspace_id")
@@ -109,27 +107,19 @@ export async function POST(request: NextRequest) {
   const budget = await enforceAIRequestBudget(createAdminClient(), workspaceId);
   if (budget.response) return budget.response;
 
-  let upstreamResponse: Response;
+  let upstreamBody: unknown;
   try {
-    upstreamResponse = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 1024,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are the MockAgent AI assistant. Help developers build and test AI agents using mock tools, JSON schemas, scenarios, run IDs, and final-answer checks. Give practical, concise guidance. You do not have access to the user's workspace, files, tools, or logs unless they include information in their message. Never claim to have performed actions in their project.",
-          },
-          ...messages,
-        ],
-      }),
+    upstreamBody = await metaChatCompletion({
+      maxTokens: 1024,
       signal: AbortSignal.timeout(60_000),
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are the MockAgent AI assistant. Help developers build and test AI agents using mock tools, JSON schemas, scenarios, run IDs, and final-answer checks. Give practical, concise guidance. You do not have access to the user's workspace, files, tools, or logs unless they include information in their message. Never claim to have performed actions in their project.",
+        },
+        ...messages,
+      ],
     });
   } catch (error) {
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
@@ -141,28 +131,6 @@ export async function POST(request: NextRequest) {
     console.error("MockAgent assistant: Meta model request failed", error);
     return NextResponse.json(
       { error: "Could not connect to the configured Meta model provider. Please try again.", aiUsage: { used: budget.used, limit: aiRequestLimit } },
-      { status: 502 }
-    );
-  }
-
-  if (!upstreamResponse.ok) {
-    console.error("MockAgent assistant: Meta model provider returned HTTP", upstreamResponse.status);
-    return NextResponse.json(
-      {
-        error: "Meta AI could not complete the request. Check the server configuration and try again.",
-        aiUsage: { used: budget.used, limit: aiRequestLimit },
-      },
-      { status: 502 }
-    );
-  }
-
-  let upstreamBody: unknown;
-  try {
-    upstreamBody = await upstreamResponse.json();
-  } catch (error) {
-    console.error("MockAgent assistant: Meta model provider returned invalid JSON", error);
-    return NextResponse.json(
-      { error: "Meta AI returned an invalid response.", aiUsage: { used: budget.used, limit: aiRequestLimit } },
       { status: 502 }
     );
   }

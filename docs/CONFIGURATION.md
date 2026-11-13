@@ -32,8 +32,8 @@ database migration.
 
 ## AI model provider
 
-Grok is preferred when `XAI_API_KEY` is configured. The xAI-compatible chat
-completions endpoint powers AI-assisted features and the Agent Playground:
+Grok is preferred when `XAI_API_KEY` is configured. The xAI Responses API
+powers AI-assisted features and the Agent Playground:
 
 | Variable | Purpose |
 |---|---|

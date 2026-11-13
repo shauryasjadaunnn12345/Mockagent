@@ -589,7 +589,7 @@ export async function POST(request: NextRequest) {
 
     let upstreamResponse: Response;
     try {
-      if (metaConfig.provider === "meta-model-api") {
+      if (metaConfig.provider === "meta-model-api" || metaConfig.provider === "xai") {
         if (reasoningReplayPending) reasoningReplayUsed = true;
         reasoningReplayPending = false;
         const nativeResponse = await metaResponsesCompletion({
@@ -882,7 +882,7 @@ export async function POST(request: NextRequest) {
           tool_call_id: toolCall.id,
           content: JSON.stringify(result),
         });
-        if (metaConfig.provider === "meta-model-api") {
+        if (metaConfig.provider === "meta-model-api" || metaConfig.provider === "xai") {
           responsesInput.push({
             type: "function_call_output",
             call_id: toolCall.id,
@@ -909,7 +909,7 @@ export async function POST(request: NextRequest) {
           tool_call_id: toolCall.id,
           content: JSON.stringify(result),
         });
-        if (metaConfig.provider === "meta-model-api") {
+        if (metaConfig.provider === "meta-model-api" || metaConfig.provider === "xai") {
           responsesInput.push({
             type: "function_call_output",
             call_id: toolCall.id,
@@ -970,7 +970,7 @@ export async function POST(request: NextRequest) {
         tool_call_id: toolCall.id,
         content: JSON.stringify(resultBody).slice(0, 6000),
       });
-      if (metaConfig.provider === "meta-model-api") {
+      if (metaConfig.provider === "meta-model-api" || metaConfig.provider === "xai") {
         responsesInput.push({
           type: "function_call_output",
           call_id: toolCall.id,
