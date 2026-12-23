@@ -34,6 +34,9 @@ function getDemoFailureMessage(error: unknown, phase: string): string {
   if (status) {
     return `${provider ?? "The AI provider"} rejected the request (HTTP ${status}). Check the configured model and provider settings.`;
   }
+  if (/completion-token budget.*finish_reason: length/i.test(message)) {
+    return "Meta AI used its completion-token budget on reasoning before producing an answer. Try again; if it continues, increase the model completion budget.";
+  }
   if (/fetch failed|network|timed out|timeout/i.test(message)) {
     return "Could not reach the Meta AI provider. Check provider availability and try again.";
   }

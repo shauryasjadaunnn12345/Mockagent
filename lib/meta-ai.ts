@@ -110,8 +110,13 @@ export async function metaChatCompletion(opts: {
     temperature: opts.temperature ?? 0,
     messages: opts.messages,
   };
+  if (config.provider === "meta-model-api") {
+    body.reasoning_effort = "minimal";
+    if (opts.maxTokens) body.max_completion_tokens = opts.maxTokens;
+  } else if (opts.maxTokens) {
+    body.max_tokens = opts.maxTokens;
+  }
   if (opts.jsonMode) body.response_format = { type: "json_object" };
-  if (opts.maxTokens) body.max_tokens = opts.maxTokens;
   const res = await fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
@@ -126,13 +131,22 @@ export async function metaChatCompletion(opts: {
     const gemini = getGeminiConfig();
     const fallback = gemini.configured ? gemini : getBasetenConfig();
     if (fallback.configured) {
+      const fallbackBody: Record<string, unknown> = {
+        ...body,
+        model: opts.model ?? fallback.model,
+      };
+      if ("max_completion_tokens" in fallbackBody) {
+        fallbackBody.max_tokens = fallbackBody.max_completion_tokens;
+        delete fallbackBody.max_completion_tokens;
+      }
+      delete fallbackBody.reasoning_effort;
       const fallbackResponse = await fetch(`${fallback.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${fallback.apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...body, model: opts.model ?? fallback.model }),
+        body: JSON.stringify(fallbackBody),
         signal: opts.signal,
       });
       if (!fallbackResponse.ok) {
@@ -148,7 +162,19 @@ export async function metaChatCompletion(opts: {
     const provider = config.provider === "baseten" ? "Baseten" : "Meta AI";
     throw new Error(`${provider} HTTP ${res.status}: ${t.slice(0,200)}`);
   }
-  return (await res.json()) as unknown;
+  const result: unknown = await res.json();
+  if (config.provider === "meta-model-api" && isRecord(result) && Array.isArray(result.choices)) {
+    const choice = result.choices[0];
+    if (
+      isRecord(choice) &&
+      choice.finish_reason === "length" &&
+      isRecord(choice.message) &&
+      choice.message.content === null
+    ) {
+      throw new Error("Meta Model API exhausted the completion-token budget before returning text (finish_reason: length).");
+    }
+  }
+  return result;
 }
 
 export interface MetaResponseInput {
