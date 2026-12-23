@@ -41,7 +41,7 @@ powers AI-assisted features and the Agent Playground:
 | `XAI_MODEL` | xAI model identifier; defaults to `grok-4.7`. |
 | `XAI_API_BASE_URL` | xAI API base URL; defaults to `https://api.x.ai/v1`. |
 
-If Grok is not configured, the first-party Meta Model API is used when configured:
+The first-party Meta Model API takes precedence when configured:
 
 | Variable | Purpose |
 |---|---|
@@ -49,7 +49,7 @@ If Grok is not configured, the first-party Meta Model API is used when configure
 | `META_MODEL` | Default Muse model; the example default is `muse-spark-1.3`. |
 | `META_MODEL_API_BASE_URL` | Model API base URL; the example default is `https://api.meta.ai/v1`. |
 
-If neither `XAI_API_KEY` nor `MODEL_API_KEY` is set, the compatible provider
+If neither `MODEL_API_KEY` nor `XAI_API_KEY` is set, the compatible provider
 variables can be used:
 
 | Variable | Purpose |

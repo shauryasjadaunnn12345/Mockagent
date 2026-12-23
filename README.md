@@ -234,12 +234,12 @@ validation and workspace plan limits apply again when it is saved.
 
 Tool generation, the dashboard assistant, regression-case generation,
 failure explanations, Semantic QA, and the Agent Playground use the configured
-AI model provider. To use Grok, set the server-side `XAI_API_KEY`; MockAgent
-uses `https://api.x.ai/v1` and `grok-4.7` by default. `XAI_MODEL` can select
-another xAI text model. If Grok is not configured, set `MODEL_API_KEY` for the
-first-party Meta Model API; `META_MODEL` can select another Muse Spark or Muse
-Wonder text model. Otherwise, the Baseten-compatible variables remain
-supported. Grok takes precedence when multiple providers are configured.
+AI model provider. Set `MODEL_API_KEY` for the first-party Meta Model API; `META_MODEL` can select
+another Muse Spark or Muse Wonder text model. The Meta Model API takes
+precedence when multiple providers are configured. To use Grok instead, set
+the server-side `XAI_API_KEY`; MockAgent uses `https://api.x.ai/v1` and
+`grok-4.7` by default. `XAI_MODEL` can select another xAI text model.
+Otherwise, the Baseten-compatible variables remain supported.
 Provider API keys stay server-side.
 
 The Agent Playground uses Meta's Responses API for native Model API

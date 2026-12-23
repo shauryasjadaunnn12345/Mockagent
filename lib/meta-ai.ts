@@ -13,28 +13,28 @@ export function getMetaConfig() {
   const xaiApiKey = process.env.XAI_API_KEY?.trim() ?? "";
   const nativeApiKey = process.env.MODEL_API_KEY?.trim() ?? "";
   const basetenApiKey = process.env.SEMANTIC_JUDGE_API_KEY?.trim() ?? "";
-  const provider: MetaProvider = xaiApiKey
-    ? "xai"
-    : nativeApiKey
-      ? "meta-model-api"
+  const provider: MetaProvider = nativeApiKey
+    ? "meta-model-api"
+    : xaiApiKey
+      ? "xai"
       : basetenApiKey
         ? "baseten"
         : "unconfigured";
-  const apiKey = provider === "xai"
-    ? xaiApiKey
-    : provider === "meta-model-api"
-      ? nativeApiKey
+  const apiKey = provider === "meta-model-api"
+    ? nativeApiKey
+    : provider === "xai"
+      ? xaiApiKey
       : basetenApiKey;
-  const model = provider === "xai"
-    ? process.env.XAI_MODEL?.trim() || XAI_DEFAULT_MODEL
-    : provider === "meta-model-api"
-      ? process.env.META_MODEL?.trim() || META_MODEL_API_DEFAULT_MODEL
+  const model = provider === "meta-model-api"
+    ? process.env.META_MODEL?.trim() || META_MODEL_API_DEFAULT_MODEL
+    : provider === "xai"
+      ? process.env.XAI_MODEL?.trim() || XAI_DEFAULT_MODEL
       : process.env.SEMANTIC_JUDGE_MODEL?.trim() || META_DEFAULT_MODEL;
   const baseUrl = (
-    provider === "xai"
-      ? process.env.XAI_API_BASE_URL?.trim() || XAI_DEFAULT_BASE_URL
-      : provider === "meta-model-api"
-        ? process.env.META_MODEL_API_BASE_URL?.trim() || META_MODEL_API_DEFAULT_BASE_URL
+    provider === "meta-model-api"
+      ? process.env.META_MODEL_API_BASE_URL?.trim() || META_MODEL_API_DEFAULT_BASE_URL
+      : provider === "xai"
+        ? process.env.XAI_API_BASE_URL?.trim() || XAI_DEFAULT_BASE_URL
         : process.env.SEMANTIC_JUDGE_BASE_URL?.trim() || META_DEFAULT_BASE_URL
   ).replace(/\/+$/, "");
   return { apiKey, model, baseUrl, provider, configured: Boolean(apiKey) };
