@@ -372,13 +372,13 @@ export default async function HomePage() {
             FAQ
           </a>
           <Link
-            href="/login?mode=login"
+            href="/login"
             className="rounded-lg px-3 py-2 text-sm font-medium text-[#43584f] transition hover:bg-white/70 hover:text-[#142c25] sm:px-4"
           >
             Log in
           </Link>
           <Link
-            href="/login?mode=signup"
+            href="/login"
             className="inline-flex items-center gap-2 rounded-lg bg-[#c9f36a] px-3.5 py-2.5 text-sm font-semibold text-[#142c25] transition hover:bg-[#b9e65a] sm:px-4"
           >
             Create account <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -404,13 +404,13 @@ export default async function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/login?mode=signup"
+              href="/login"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#143d31] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#20533f]"
             >
               Start building <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
-              href="/login?mode=login"
+              href="/login"
               className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#b9c9bd] bg-white/70 px-5 py-3 text-sm font-semibold text-[#28473a] transition hover:bg-white"
             >
               Log in to your workspace
@@ -579,7 +579,7 @@ export default async function HomePage() {
             <p className="mt-4 text-sm leading-6 text-[#65776c]">
               Keep the mock endpoint alongside your agent while the real service evolves. Swap the mock for the production tool when you are ready.
             </p>
-            <Link href="/login?mode=signup" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#286449] hover:text-[#17362a]">
+            <Link href="/login" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#286449] hover:text-[#17362a]">
               Create your first workspace <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -664,11 +664,8 @@ export default async function HomePage() {
             <p className="mt-3 text-sm leading-6 text-[#c5d3c8]">Create a workspace, define a mock contract, and see exactly what your agent sends back.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Link href="/login?mode=signup" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#c9f36a] px-5 py-3 text-sm font-semibold text-[#17382c] transition hover:bg-[#b9e65a]">
-              Sign up free <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link href="/login?mode=login" className="inline-flex min-h-11 items-center rounded-lg border border-[#628071] px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-              Log in
+            <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#c9f36a] px-5 py-3 text-sm font-semibold text-[#17382c] transition hover:bg-[#b9e65a]">
+              Get started <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -686,8 +683,7 @@ export default async function HomePage() {
           >
             LinkedIn
           </a>
-          <Link href="/login?mode=login" className="hover:text-[#28473a]">Log in</Link>
-          <Link href="/login?mode=signup" className="hover:text-[#28473a]">Sign up</Link>
+          <Link href="/login" className="hover:text-[#28473a]">Sign in</Link>
         </div>
       </footer>
     </main>

@@ -22,6 +22,33 @@ database-backed features. Reapply additive updates when upgrading existing
 development deployments. A successful build does not apply or validate a live
 database migration.
 
+## Google and GitHub sign-in
+
+MockAgent uses Supabase Auth for Google and GitHub OAuth. Configure the
+providers in the Supabase project; no Google client secret belongs in
+`.env.local`.
+
+To enable Google sign-in:
+
+1. In Google Cloud Console, create or select a project and configure the OAuth
+   consent screen. Create an OAuth client ID for a **Web application**.
+2. In that client's **Authorized redirect URIs**, add the callback URL shown
+   for Google in Supabase Auth provider settings. It has the form
+   `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase, open **Authentication → Providers → Google**, enable Google,
+   and enter the Google client ID and client secret.
+4. In Supabase **Authentication → URL Configuration**, set the Site URL to
+   your app origin and add `<app-origin>/auth/callback` to the Redirect URLs.
+   For local development, use `http://localhost:3000/auth/callback`; add the
+   production callback URL too when deploying.
+5. Set `NEXT_PUBLIC_APP_URL` to that same app origin, restart the app if you
+   changed environment settings, and test **Continue with Google**.
+
+The login page retains **Continue with GitHub**; configure its provider in
+Supabase the same way if it is not already enabled. To make OAuth the only
+sign-in method, disable the Email provider in Supabase Auth after confirming
+no deployment still relies on email/password login.
+
 ## Rate limiting and scheduled cleanup
 
 | Variable | Purpose |

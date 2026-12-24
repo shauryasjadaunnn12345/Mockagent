@@ -16,7 +16,7 @@ Use Meta-powered coverage guidance to draft tests for behavior your agent has no
 a concise overview of authoring, imports, MCP, regression testing, collaboration,
 and integration capabilities.
 
-**[Open MockAgent](https://mockagent.online)** · [Create an account](https://mockagent.online/login?mode=signup) · [Log in](https://mockagent.online/login?mode=login)
+**[Open MockAgent](https://mockagent.online)** · [Sign in or create an account with Google or GitHub](https://mockagent.online/login)
 
 ## Find your way around
 
