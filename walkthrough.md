@@ -702,7 +702,7 @@ security policies.
 
 | Plan | Monthly calls | Tools | Seats | API keys | Maximum log retention |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Free | 1,000 | 3 | 1 | 2 | 7 days |
+| Free | 10 | 3 | 1 | 2 | 7 days |
 | Solo | 20,000 | 25 | 1 | 10 | 30 days |
 | Team | 100,000 | 250 | 10 | 50 | 90 days |
 

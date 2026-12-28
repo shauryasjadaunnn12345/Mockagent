@@ -528,7 +528,7 @@ begin
     allowed_calls := 20000;
   else
     allowed_keys := 2;
-    allowed_calls := 1000;
+    allowed_calls := 10;
   end if;
   select count(*) into current_count
   from public.api_keys where workspace_id = new.workspace_id and revoked_at is null;
@@ -583,7 +583,7 @@ begin
   select case
     when plan = 'team' and subscription_status in ('active', 'past_due') then 5000
     when plan = 'solo' and subscription_status in ('active', 'past_due') then 1000
-    else 100
+    else 3
   end into allowed_limit
   from public.workspaces
   where id = target_workspace_id;
@@ -641,7 +641,7 @@ begin
   select case
     when plan = 'team' and subscription_status in ('active', 'past_due') then 100000
     when plan = 'solo' and subscription_status in ('active', 'past_due') then 20000
-    else 1000
+    else 10
   end into allowed_limit
   from public.workspaces
   where id = target_workspace_id;

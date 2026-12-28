@@ -2,7 +2,7 @@ export type PaidPlan = "solo" | "team";
 export type WorkspacePlan = "free" | PaidPlan;
 
 export const PLAN_LIMITS = {
-  free: { monthlyCalls: 1_000, aiMonthlyRequests: 100, tools: 3, seats: 1, apiKeys: 2, retentionDays: 7 },
+  free: { monthlyCalls: 10, aiMonthlyRequests: 3, tools: 3, seats: 1, apiKeys: 2, retentionDays: 7 },
   solo: { monthlyCalls: 20_000, aiMonthlyRequests: 1_000, tools: 25, seats: 1, apiKeys: 10, retentionDays: 30 },
   team: { monthlyCalls: 100_000, aiMonthlyRequests: 5_000, tools: 250, seats: 10, apiKeys: 50, retentionDays: 90 },
 } as const;

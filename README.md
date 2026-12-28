@@ -440,7 +440,7 @@ panel shows the current plan, usage, and remaining quotas.
 
 | Plan | Mock tool calls / month | AI requests / month | Tools | Seats | API keys | Log retention |
 |---|---:|---:|---:|---:|---:|---:|
-| Free | 1,000 | 100 | 3 | 1 | 2 | 7 days |
+| Free | 10 | 3 | 3 | 1 | 2 | 7 days |
 | Solo | 20,000 | 1,000 | 25 | 1 | 10 | 30 days |
 | Team | 100,000 | 5,000 | 250 | 10 | 50 | 90 days |
 
