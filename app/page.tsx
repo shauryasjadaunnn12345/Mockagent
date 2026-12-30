@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Braces,
@@ -15,69 +14,28 @@ import {
   Play,
   ShieldCheck,
   Sparkles,
-  Telescope,
   Waypoints,
   Workflow,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { InteractiveToolDemo } from "@/app/InteractiveToolDemo";
+import { LandingPageTracker } from "@/app/ConversionTracking";
 
-const capabilities = [
+const benefits = [
   {
-    number: "01",
     icon: Braces,
-    title: "Make the contract explicit",
-    text: "Define the arguments your tool accepts with JSON Schema. Invalid calls come back with specific errors your agent can correct.",
-    detail: "SCHEMA VALIDATION",
+    title: "Mock Tool Calls",
+    text: "Test AI agent tools against predictable mock responses without calling live services.",
   },
   {
-    number: "02",
+    icon: ShieldCheck,
+    title: "Catch Errors Early",
+    text: "Validate JSON schemas and tool arguments, then exercise invalid inputs and edge cases.",
+  },
+  {
     icon: Workflow,
-    title: "Exercise more than the happy path",
-    text: "Match inputs to named scenarios, sequence changing responses, and schedule deterministic transient failures to exercise retries.",
-    detail: "CONDITIONAL RESPONSES",
-  },
-  {
-    number: "03",
-    icon: Play,
-    title: "Replay and compare",
-    text: "Replay a saved successful call against the current mock. See whether a prompt, schema, or response change altered the result.",
-    detail: "REGRESSION CHECKS",
-  },
-  {
-    number: "04",
-    icon: ShieldCheck,
-    title: "Protect the endpoint",
-    text: "Issue revocable bearer keys, require them per tool, and enforce monthly usage limits at the gateway.",
-    detail: "API KEY CONTROLS",
-  },
-  {
-    number: "05",
-    icon: Sparkles,
-    title: "Draft tools with Muse Spark",
-    text: "Turn a plain-language requirement into an editable tool contract, mock response, and edge-case scenarios. Validate before saving.",
-    detail: "META AI TOOL STUDIO",
-  },
-  {
-    number: "06",
-    icon: Waypoints,
-    title: "Connect over MCP",
-    text: "Expose a workspace toolset through a hosted MCP URL with API-key or token-based access.",
-    detail: "HOSTED MCP",
-  },
-  {
-    number: "07",
-    icon: ShieldCheck,
-    title: "Test untrusted tool output",
-    text: "Add a controlled prompt-injection fixture and check whether a saved regression answer repeats its known marker.",
-    detail: "PROMPT-INJECTION CHECKS",
-  },
-  {
-    number: "08",
-    icon: Telescope,
-    title: "Spot contract drift",
-    text: "Compare a pasted API specification with saved mock names, descriptions, and schemas, then review reliability trends.",
-    detail: "DRIFT & RELIABILITY",
+    title: "Automate Regression Tests",
+    text: "Save test suites and run them through GitHub Actions to catch changes before release.",
   },
 ];
 
@@ -211,9 +169,9 @@ const featureGroups = [
 ];
 
 const steps = [
-  { number: "1", title: "Describe the tool", text: "Add a name, argument schema, default response, and any conditional scenarios." },
-  { number: "2", title: "Point your agent at it", text: "Use the generated HTTPS endpoint as the tool handler in your agent or test harness." },
-  { number: "3", title: "Inspect and iterate", text: "Review calls, validation failures, latency, and replay comparisons in one workspace." },
+  { number: "1", title: "Build or import mock tools", text: "Define a JSON Schema and mock response, or import an existing tool definition." },
+  { number: "2", title: "Connect your agent with MCP", text: "Use a hosted MCP toolset or call your mock over its HTTPS endpoint." },
+  { number: "3", title: "Test and run regressions", text: "Inspect tool calls and validation results, then rerun saved suites locally or in GitHub Actions." },
 ];
 
 const faqs = [
@@ -247,7 +205,7 @@ const faqs = [
 export const metadata: Metadata = {
   title: "Cloud SaaS for AI Agent Mock Tools, MCP & Testing",
   description:
-    "MockAgent is cloud-based SaaS for AI agent tool testing. Use it in your browser to build mocks, connect over MCP, and run regression tests—no desktop download or installation required.",
+    "Cloud-based SaaS to test AI agents before production. Mock tool calls, validate schemas, connect over MCP, and run regression suites without hitting live services.",
   keywords: [
     "cloud-based SaaS for AI agent testing",
     "browser-based AI agent testing",
@@ -301,7 +259,7 @@ const structuredData = {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Web browser",
       description:
-        "Cloud-based SaaS workspace accessed in a web browser, not a desktop application. Create and validate mock tools, connect agent clients over MCP, and run regression suites.",
+        "Cloud-based SaaS workspace accessed in a web browser, not a desktop application. Mock AI agent tool calls, validate schemas, connect over MCP, and run regression suites without live service calls.",
       featureList: [
         "HTTP mock endpoints and per-tool API-key protection",
         "JSON Schema validation for mock tool calls",
@@ -346,6 +304,7 @@ export default async function HomePage() {
 
   return (
     <main className="landing-shell min-h-screen overflow-hidden bg-[#f3f7f3] text-[#142c25]">
+      <LandingPageTracker />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -385,10 +344,12 @@ export default async function HomePage() {
             Log in
           </Link>
           <Link
-            href="/login"
+            href="/login?intent=signup"
+            data-track-cta="true"
+            data-cta-location="header"
             className="inline-flex items-center gap-2 rounded-lg bg-[#c9f36a] px-3.5 py-2.5 text-sm font-semibold text-[#142c25] transition hover:bg-[#b9e65a] sm:px-4"
           >
-            Create account <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            Get started free <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </nav>
       </header>
@@ -398,35 +359,40 @@ export default async function HomePage() {
         <div className="relative z-[1] max-w-4xl">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#cbd8cd] bg-white/70 px-3 py-1.5 text-xs font-semibold uppercase text-[#39705b]">
             <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
-            Cloud-based SaaS · runs in your browser · no desktop app
+            Cloud-based · no desktop installation · test without live service calls
           </p>
           <h1 className="max-w-4xl font-serif text-5xl font-medium leading-[1.04] text-[#142c25] sm:text-6xl lg:text-7xl">
             MockAgent
             <span className="mt-2 block font-sans text-3xl font-medium leading-tight text-[#39705b] sm:text-4xl lg:text-5xl">
-              Test the tool calls your agent hasn&apos;t made yet.
+              Test your AI agents before they break in production.
             </span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-[#51645a] sm:text-lg sm:leading-8">
-            MockAgent is a cloud-based SaaS workspace accessed in your browser—there is no desktop app to download or install. Build and import mock tools, connect agent clients over MCP, test edge cases, and run saved regression suites in GitHub Actions.
+            Build, mock and validate AI agent tool calls without hitting live services. Catch errors, test edge cases and run saved regression suites.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/login"
+              href="/login?intent=signup"
+              data-track-cta="true"
+              data-cta-location="hero"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#143d31] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#20533f]"
             >
-              Start building <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Start free <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link
-              href="/login"
+            <a
+              href="#features"
+              data-track-cta="true"
+              data-cta-location="hero-secondary"
               className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#b9c9bd] bg-white/70 px-5 py-3 text-sm font-semibold text-[#28473a] transition hover:bg-white"
             >
-              Log in to your workspace
-            </Link>
+              Explore features
+            </a>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#607369]">
             <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#39805d]" /> JSON Schema validation</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#39805d]" /> No live service calls</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#39805d]" /> Inspect every run</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#39805d]" /> Hosted MCP integration</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#39805d]" /> Saved regression suites</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#39805d]" /> GitHub Actions</span>
           </div>
         </div>
 
@@ -491,41 +457,47 @@ export default async function HomePage() {
             In your workspace, each test also appears in execution logs. Add bearer-key protection when a mock is ready to share.
           </p>
         </div>
-        <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase text-[#718278] transition hover:text-[#245b45]">
-          Explore the workflow <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
       </section>
 
       <section id="overview" className="border-y border-[#dce5dc] bg-white px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase text-[#4a8064]">Why MockAgent</p>
+              <p className="text-xs font-semibold uppercase text-[#4a8064]">Test with confidence</p>
               <h2 className="mt-3 max-w-xl font-serif text-3xl font-medium leading-tight text-[#17362a] sm:text-4xl">
-                Build the integration before the real integration is ready.
+                Catch tool-call issues before they reach production.
               </h2>
             </div>
             <p className="max-w-2xl text-base leading-7 text-[#5a6d62]">
-              Agent tool calls are hard to test when the service is unfinished, expensive, rate-limited, or capable of real side effects. MockAgent gives each tool a predictable HTTPS endpoint, so you can iterate on schemas and agent behavior in a controlled workspace.
+              Work against predictable mock responses instead of live systems. Validate contracts, exercise edge cases, and keep repeatable checks alongside your agent code.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-x-8 gap-y-10 border-t border-[#e1e9e1] pt-8 sm:grid-cols-2 xl:grid-cols-4">
-            {capabilities.map((item) => {
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {benefits.map((item) => {
               const Icon = item.icon;
               return (
-                <article key={item.number} className="group">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-[#88a092]">{item.number}</span>
-                    <Icon className="h-5 w-5 text-[#428064] transition group-hover:text-[#c07849]" aria-hidden="true" />
-                  </div>
+                <article
+                  key={item.title}
+                  className="group rounded-2xl border border-[#dce5dc] bg-[#f7faf6] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#b8cdbb] hover:shadow-[0_16px_34px_-28px_rgba(20,44,37,0.6)]"
+                >
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#e7f2e4] text-[#34724f] transition-colors group-hover:bg-[#d9efbd]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
                   <h3 className="mt-5 text-lg font-semibold text-[#1c3b2e]">{item.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#68796f]">{item.text}</p>
-                  <p className="mt-4 font-mono text-[10px] font-medium uppercase text-[#8b9d91]">{item.detail}</p>
                 </article>
               );
             })}
           </div>
+          <Link
+            href="/login?intent=signup"
+            data-track-cta="true"
+            data-cta-location="benefits"
+            className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#143d31] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#20533f]"
+          >
+            Try MockAgent free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -577,30 +549,35 @@ export default async function HomePage() {
       </section>
 
       <section className="px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.7fr_1.3fr]">
-          <div>
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase text-[#4a8064]">A simple loop</p>
             <h2 className="mt-3 font-serif text-3xl font-medium leading-tight text-[#17362a] sm:text-4xl">
-              From tool definition to repeatable test.
+              How it works
             </h2>
             <p className="mt-4 text-sm leading-6 text-[#65776c]">
-              Keep the mock endpoint alongside your agent while the real service evolves. Swap the mock for the production tool when you are ready.
+              Go from a tool definition to repeatable agent tests in three steps.
             </p>
-            <Link href="/login" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#286449] hover:text-[#17362a]">
-              Create your first workspace <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </div>
-          <div className="divide-y divide-[#d9e3d9] border-y border-[#d9e3d9]">
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
             {steps.map((step) => (
-              <article key={step.number} className="grid gap-3 py-5 sm:grid-cols-[48px_1fr] sm:gap-5">
-                <span className="font-mono text-sm text-[#6f987d]">0{step.number}</span>
-                <div>
+              <article key={step.number} className="rounded-2xl border border-[#dce5dc] bg-white p-5 sm:p-6">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#143d31] font-mono text-sm font-semibold text-[#dfff8b]">0{step.number}</span>
+                <div className="mt-4">
                   <h3 className="text-base font-semibold text-[#203d30]">{step.title}</h3>
                   <p className="mt-1 text-sm leading-6 text-[#68796f]">{step.text}</p>
                 </div>
               </article>
             ))}
           </div>
+          <Link
+            href="/login?intent=signup"
+            data-track-cta="true"
+            data-cta-location="how-it-works"
+            className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#b9c9bd] bg-white px-5 py-3 text-sm font-semibold text-[#28473a] transition hover:bg-[#f7faf6]"
+          >
+            Try MockAgent free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -666,13 +643,18 @@ export default async function HomePage() {
       <section className="bg-[#17382c] px-5 py-14 text-white sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 md:flex-row md:items-center">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase text-[#c9f36a]">Start with one tool</p>
-            <h2 className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl">Make the next agent run observable.</h2>
-            <p className="mt-3 text-sm leading-6 text-[#c5d3c8]">Create a workspace, define a mock contract, and see exactly what your agent sends back.</p>
+            <p className="text-xs font-semibold uppercase text-[#c9f36a]">Free plan available</p>
+            <h2 className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl">Stop debugging AI agent failures in production.</h2>
+            <p className="mt-3 text-sm leading-6 text-[#c5d3c8]">Test tool calls, validate responses and build more reliable AI agent workflows with MockAgent.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#c9f36a] px-5 py-3 text-sm font-semibold text-[#17382c] transition hover:bg-[#b9e65a]">
-              Get started <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Link
+              href="/login?intent=signup"
+              data-track-cta="true"
+              data-cta-location="final"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#c9f36a] px-5 py-3 text-sm font-semibold text-[#17382c] transition hover:bg-[#b9e65a]"
+            >
+              Start free <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

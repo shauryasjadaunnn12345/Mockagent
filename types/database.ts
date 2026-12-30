@@ -483,6 +483,44 @@ export type Database = {
         Update: { event_type?: string; processed_at?: string; webhook_id?: string }
         Relationships: []
       }
+      dodo_purchase_conversions: {
+        Row: {
+          amount_minor: number
+          conversion_id: string
+          created_at: string
+          currency: string
+          payment_id: string
+          plan: string
+          workspace_id: string
+        }
+        Insert: {
+          amount_minor: number
+          conversion_id: string
+          created_at?: string
+          currency: string
+          payment_id: string
+          plan: string
+          workspace_id: string
+        }
+        Update: {
+          amount_minor?: number
+          conversion_id?: string
+          created_at?: string
+          currency?: string
+          payment_id?: string
+          plan?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dodo_purchase_conversions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_settings: {
         Row: {
           created_at: string

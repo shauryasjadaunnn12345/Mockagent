@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { RedditPixelPageVisits } from "@/app/RedditPixel";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -74,7 +75,10 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
         </Script>
       </head>
-      <body className="bg-slate-50 text-slate-900 antialiased">{children}</body>
+      <body className="bg-slate-50 text-slate-900 antialiased">
+        <RedditPixelPageVisits />
+        {children}
+      </body>
     </html>
   );
 }

@@ -622,6 +622,19 @@ create table if not exists public.dodo_webhook_events (
 );
 alter table public.dodo_webhook_events enable row level security;
 
+create table if not exists public.dodo_purchase_conversions (
+  conversion_id uuid primary key,
+  payment_id    text not null unique,
+  workspace_id  uuid not null references public.workspaces (id) on delete cascade,
+  plan          text not null check (plan in ('solo', 'team')),
+  amount_minor  bigint not null check (amount_minor > 0),
+  currency      text not null,
+  created_at    timestamptz not null default now()
+);
+alter table public.dodo_purchase_conversions enable row level security;
+revoke all on public.dodo_purchase_conversions from public, anon, authenticated;
+grant all on public.dodo_purchase_conversions to service_role;
+
 create or replace function public.consume_gateway_call(
   target_workspace_id uuid,
   target_api_key_id uuid default null

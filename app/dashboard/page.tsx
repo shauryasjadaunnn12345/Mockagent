@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import {
+  ConversionSuccessTracker,
+  PurchaseConversionTracker,
+} from "@/app/ConversionTracking";
+import {
+  PURCHASE_CONVERSION_COOKIE_NAME,
+  SIGNUP_CONVERSION_COOKIE_NAME,
+} from "@/lib/conversion-attribution";
 import { StatsCards } from "@/app/dashboard/components/StatsCards";
 import { ToolList } from "@/app/dashboard/components/ToolList";
 import { CreateToolDialog } from "@/app/dashboard/components/CreateToolDialog";
@@ -35,7 +44,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ billing?: string; conversion?: string }>;
+}) {
+  const { billing, conversion } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -45,6 +59,30 @@ export default async function DashboardPage() {
   if (!user) {
     redirect("/login");
   }
+
+  const cookieStore = await cookies();
+  const signupConversionValue =
+    conversion === "signup"
+      ? cookieStore.get(SIGNUP_CONVERSION_COOKIE_NAME)?.value
+      : undefined;
+  const signupConversionId =
+    signupConversionValue && /^[0-9a-f-]{36}$/i.test(signupConversionValue)
+      ? signupConversionValue
+      : null;
+  const purchaseConversionValue =
+    billing === "success"
+      ? cookieStore.get(PURCHASE_CONVERSION_COOKIE_NAME)?.value
+      : undefined;
+  const [purchaseWorkspaceId, purchaseConversionId] =
+    purchaseConversionValue?.split(".") ?? [];
+  const validPurchaseWorkspaceId =
+    purchaseWorkspaceId && /^[0-9a-f-]{36}$/i.test(purchaseWorkspaceId)
+      ? purchaseWorkspaceId
+      : null;
+  const validPurchaseConversionId =
+    purchaseConversionId && /^[0-9a-f-]{36}$/i.test(purchaseConversionId)
+      ? purchaseConversionId
+      : null;
 
   const [{ data: userSettings }, { data: memberships }] = await Promise.all([
     supabase
@@ -191,6 +229,17 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10">
+      {signupConversionId && (
+        <ConversionSuccessTracker conversionId={signupConversionId} />
+      )}
+      {billing === "success" &&
+        validPurchaseWorkspaceId &&
+        validPurchaseConversionId && (
+          <PurchaseConversionTracker
+            workspaceId={validPurchaseWorkspaceId}
+            conversionId={validPurchaseConversionId}
+          />
+        )}
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">MockAgent</h1>

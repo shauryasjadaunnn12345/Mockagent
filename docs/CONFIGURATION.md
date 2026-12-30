@@ -49,6 +49,44 @@ Supabase the same way if it is not already enabled. To make OAuth the only
 sign-in method, disable the Email provider in Supabase Auth after confirming
 no deployment still relies on email/password login.
 
+## Reddit Ads conversion events
+
+The site loads the Reddit Pixel once from the root layout. It sends `PageVisit`
+only for the public landing and login pages; authenticated dashboard and
+password-reset routes are excluded. The same browser-side tracker emits
+`landing_page_view`, `cta_click`, and `sign_up_initiated` events to the existing
+Google Tag Manager data layer.
+
+`SignUp` and the `sign_up` data-layer event are sent only after the Supabase
+OAuth callback verifies that the account was created during a signup-intent
+flow. `Purchase` and the `purchase` data-layer event are sent only in live
+payment mode after a signed Dodo `payment.succeeded` webhook and the Dodo API
+confirm the transaction, its successful initial checkout session, and active
+plan. Renewal and test-mode payments are not counted as new purchases. The
+purchase value is derived from the verified USD total amount, not the checkout
+return URL. No email, user ID, payment ID, or workspace ID is sent in analytics
+events. Advanced matching is disabled because this application has no
+consent-management flow.
+
+The Dodo webhook stores a minimal verified conversion receipt in
+`dodo_purchase_conversions`. Apply the updated [`schema.sql`](../schema.sql)
+before deploying these changes, and enable the `payment.succeeded` webhook
+event in Dodo. Since the Reddit Pixel is installed directly,
+do not add a second Reddit Pixel base tag in Google Tag Manager. Configure GTM
+custom-event triggers for `landing_page_view`, `cta_click`,
+`sign_up_initiated`, `sign_up`, and `purchase` only if you need to route those
+events to additional analytics tags.
+
+To check delivery, open Reddit Ads **Events Manager** and use the Pixel's
+**Test Events** view while visiting the public landing page and login page.
+The Reddit Pixel Helper browser extension can also confirm the Pixel ID and
+browser events. Test signup with a new OAuth account at
+`/login?intent=signup`; a returning account should not produce `SignUp`.
+Purchase tracking is intentionally restricted to verified live Dodo payments,
+so Dodo test-mode checkouts will not produce `Purchase`. Do not treat a page
+load or checkout redirect as proof of a purchase event. A real purchase check
+requires an authorized live transaction and matching Dodo webhook/API records.
+
 ## Rate limiting and scheduled cleanup
 
 | Variable | Purpose |

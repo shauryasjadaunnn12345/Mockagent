@@ -1,8 +1,11 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { randomUUID } from "node:crypto";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getDodoClient } from "@/lib/dodo";
 import { checkoutRestriction, dodoProductId, type PaidPlan } from "@/lib/billing";
+import { PURCHASE_CONVERSION_COOKIE_NAME } from "@/lib/conversion-attribution";
 
 async function getManagedWorkspace(workspaceId: string) {
   const supabase = await createClient();
@@ -81,13 +84,19 @@ export async function createCheckoutSession(
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const conversionId = randomUUID();
+  const successUrl = new URL("/dashboard?billing=success", appUrl);
   let session;
   try {
     session = await dodo.checkoutSessions.create({
       product_cart: [{ product_id: productId, quantity: 1 }],
       customer: { customer_id: customerId },
-      metadata: { workspace_id: workspaceId, plan },
-      return_url: `${appUrl}/dashboard?billing=success`,
+      metadata: {
+        workspace_id: workspaceId,
+        plan,
+        reddit_conversion_id: conversionId,
+      },
+      return_url: successUrl.toString(),
       cancel_url: `${appUrl}/dashboard?billing=cancelled`,
     });
   } catch (error) {
@@ -96,7 +105,71 @@ export async function createCheckoutSession(
   }
 
   if (!session.checkout_url) return { success: false, error: "Dodo did not return a checkout URL." };
+  const cookieStore = await cookies();
+  cookieStore.set(
+    PURCHASE_CONVERSION_COOKIE_NAME,
+    `${workspaceId}.${conversionId}`,
+    {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 15 * 60,
+    }
+  );
   return { success: true, url: session.checkout_url };
+}
+
+export async function loadConfirmedPurchaseConversion(
+  workspaceId: string,
+  conversionId: string
+): Promise<
+  | { status: "confirmed"; amountUsd: number; plan: PaidPlan }
+  | { status: "pending" | "unavailable" }
+> {
+  if (
+    !/^[0-9a-f-]{36}$/i.test(workspaceId) ||
+    !/^[0-9a-f-]{36}$/i.test(conversionId)
+  ) {
+    return { status: "unavailable" };
+  }
+
+  const result = await getManagedWorkspace(workspaceId);
+  if ("error" in result) return { status: "unavailable" };
+
+  const admin = createAdminClient();
+  const { data: purchase, error } = await admin
+    .from("dodo_purchase_conversions")
+    .select("workspace_id,plan,amount_minor,currency")
+    .eq("conversion_id", conversionId)
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error) {
+    console.error("MockAgent: failed to load verified purchase conversion", error.message);
+    return { status: "unavailable" };
+  }
+  if (!purchase) return { status: "pending" };
+
+  if (
+    result.workspace.subscription_status !== "active" ||
+    result.workspace.plan !== purchase.plan
+  ) {
+    return { status: "pending" };
+  }
+  if (
+    purchase.currency !== "USD" ||
+    !Number.isSafeInteger(purchase.amount_minor) ||
+    purchase.amount_minor <= 0 ||
+    (purchase.plan !== "solo" && purchase.plan !== "team")
+  ) {
+    return { status: "unavailable" };
+  }
+
+  return {
+    status: "confirmed",
+    amountUsd: purchase.amount_minor / 100,
+    plan: purchase.plan,
+  };
 }
 
 export async function createBillingPortalSession(

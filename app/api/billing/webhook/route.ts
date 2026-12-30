@@ -9,9 +9,15 @@ import {
   PLAN_LIMITS,
   shouldIgnoreSubscriptionUpdate,
 } from "@/lib/billing";
+import {
+  isVerifiedInitialCheckoutPayment,
+  usdAmountFromSuccessfulPayment,
+} from "@/lib/verified-purchase";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const UUID_PATTERN = /^[0-9a-f-]{36}$/i;
 
 const subscriptionEvents = new Set([
   "subscription.active",
@@ -31,6 +37,23 @@ function planForProduct(productId: string): "solo" | "team" | null {
   if (productId === process.env.DODO_PAYMENTS_SOLO_PRODUCT_ID) return "solo";
   if (productId === process.env.DODO_PAYMENTS_TEAM_PRODUCT_ID) return "team";
   return null;
+}
+
+async function recordWebhookReceipt(
+  admin: ReturnType<typeof createAdminClient>,
+  webhookId: string,
+  eventType: string
+) {
+  const { error } = await admin.from("dodo_webhook_events").upsert({
+    webhook_id: webhookId,
+    event_type: eventType,
+    processed_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.error("MockAgent: Dodo webhook idempotency write failed", error.message);
+    return NextResponse.json({ error: "Could not record webhook receipt." }, { status: 500 });
+  }
+  return NextResponse.json({ received: true });
 }
 
 export async function POST(request: NextRequest) {
@@ -67,6 +90,139 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Webhook storage is not ready." }, { status: 503 });
   }
   if (processedEvent) return NextResponse.json({ received: true, duplicate: true });
+
+  if (event.type === "payment.succeeded") {
+    const conversionId = event.data.metadata?.reddit_conversion_id;
+    if (
+      typeof conversionId === "string" &&
+      UUID_PATTERN.test(conversionId) &&
+      process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode"
+    ) {
+      const eventAmountUsd = usdAmountFromSuccessfulPayment(event.data);
+      if (eventAmountUsd === null) {
+        console.warn("MockAgent: payment event is not eligible for purchase conversion tracking.");
+      } else {
+        let payment;
+        try {
+          payment = await getDodoClient().payments.retrieve(event.data.payment_id);
+        } catch (error) {
+          console.error("MockAgent: could not verify Dodo payment for conversion tracking", error);
+          return NextResponse.json({ error: "Could not verify the payment." }, { status: 503 });
+        }
+
+        const verifiedAmountUsd = usdAmountFromSuccessfulPayment(payment);
+        if (
+          verifiedAmountUsd === null ||
+          payment.payment_id !== event.data.payment_id ||
+          payment.total_amount !== event.data.total_amount ||
+          verifiedAmountUsd !== eventAmountUsd ||
+          payment.metadata?.reddit_conversion_id !== conversionId
+        ) {
+          console.warn("MockAgent: retrieved payment did not match the successful webhook conversion.");
+        } else {
+          if (!payment.checkout_session_id) {
+            console.warn("MockAgent: payment conversion was not tied to an initial checkout session.");
+            return recordWebhookReceipt(admin, webhookId, event.type);
+          }
+
+          let checkoutSession;
+          try {
+            checkoutSession = await getDodoClient().checkoutSessions.retrieve(
+              payment.checkout_session_id
+            );
+          } catch (error) {
+            console.error("MockAgent: could not verify the checkout session for purchase conversion", error);
+            return NextResponse.json({ error: "Could not verify the checkout session." }, { status: 503 });
+          }
+          if (!isVerifiedInitialCheckoutPayment(payment, checkoutSession)) {
+            console.warn("MockAgent: payment did not match a successful initial checkout session.");
+            return recordWebhookReceipt(admin, webhookId, event.type);
+          }
+
+          const subscriptionId =
+            payment.subscription_id ??
+            (payment.subscription_ids.length === 1 ? payment.subscription_ids[0] : null);
+          if (!subscriptionId) {
+            console.warn("MockAgent: purchase conversion payment had no single subscription.");
+          } else {
+            let currentSubscription: Subscription;
+            try {
+              currentSubscription = await getDodoClient().subscriptions.retrieve(subscriptionId);
+            } catch (error) {
+              console.error("MockAgent: could not verify subscription for purchase conversion", error);
+              return NextResponse.json({ error: "Could not verify the subscription." }, { status: 503 });
+            }
+
+            const workspaceId = payment.metadata?.workspace_id;
+            const plan = planForProduct(currentSubscription.product_id);
+            if (
+              typeof workspaceId !== "string" ||
+              !UUID_PATTERN.test(workspaceId) ||
+              currentSubscription.subscription_id !== subscriptionId ||
+              (currentSubscription.metadata?.workspace_id &&
+                currentSubscription.metadata.workspace_id !== workspaceId) ||
+              (currentSubscription.metadata?.reddit_conversion_id &&
+                currentSubscription.metadata.reddit_conversion_id !== conversionId) ||
+              payment.metadata?.plan !== plan ||
+              !plan ||
+              currentSubscription.customer.customer_id !== payment.customer.customer_id
+            ) {
+              console.warn("MockAgent: verified subscription metadata did not match purchase conversion.");
+            } else {
+              const { data: workspace, error: workspaceError } = await admin
+                .from("workspaces")
+                .select("id,dodo_customer_id,dodo_subscription_id,plan,subscription_status")
+                .eq("id", workspaceId)
+                .maybeSingle();
+              if (workspaceError) {
+                console.error("MockAgent: purchase conversion workspace lookup failed", workspaceError.message);
+                return NextResponse.json({ error: "Could not verify the purchase workspace." }, { status: 503 });
+              }
+              if (
+                !workspace ||
+                workspace.dodo_customer_id !== payment.customer.customer_id
+              ) {
+                console.warn("MockAgent: payment customer did not match the conversion workspace.");
+              } else if (
+                workspace.dodo_subscription_id &&
+                workspace.dodo_subscription_id !== subscriptionId
+              ) {
+                return NextResponse.json({ error: "Purchase subscription is not yet synchronized." }, { status: 503 });
+              } else {
+                const { data: existingConversion, error: existingConversionError } = await admin
+                  .from("dodo_purchase_conversions")
+                  .select("payment_id")
+                  .eq("conversion_id", conversionId)
+                  .maybeSingle();
+                if (existingConversionError) {
+                  console.error("MockAgent: purchase conversion lookup failed", existingConversionError.message);
+                  return NextResponse.json({ error: "Could not check the purchase conversion." }, { status: 503 });
+                }
+                if (existingConversion) {
+                  return recordWebhookReceipt(admin, webhookId, event.type);
+                }
+
+                const { error: conversionError } = await admin
+                  .from("dodo_purchase_conversions")
+                  .insert({
+                    conversion_id: conversionId,
+                    payment_id: payment.payment_id,
+                    workspace_id: workspaceId,
+                    plan,
+                    amount_minor: payment.total_amount,
+                    currency: payment.currency,
+                  });
+                if (conversionError) {
+                  console.error("MockAgent: failed to store verified purchase conversion", conversionError.message);
+                  return NextResponse.json({ error: "Could not store purchase conversion." }, { status: 500 });
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 
   if (subscriptionEvents.has(event.type)) {
     const subscription = event.data as Extract<UnwrapWebhookEvent, { type: "subscription.active" }> ["data"];
@@ -153,15 +309,5 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { error: recordError } = await admin.from("dodo_webhook_events").upsert({
-    webhook_id: webhookId,
-    event_type: event.type,
-    processed_at: new Date().toISOString(),
-  });
-  if (recordError) {
-    console.error("MockAgent: Dodo webhook idempotency write failed", recordError.message);
-    return NextResponse.json({ error: "Could not record webhook receipt." }, { status: 500 });
-  }
-
-  return NextResponse.json({ received: true });
+  return recordWebhookReceipt(admin, webhookId, event.type);
 }
