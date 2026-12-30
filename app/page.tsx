@@ -218,6 +218,11 @@ const steps = [
 
 const faqs = [
   {
+    question: "Is MockAgent a desktop app or a cloud service?",
+    answer:
+      "MockAgent is a cloud-based SaaS workspace accessed in your web browser at mockagent.online. There is no desktop app to download or install. The optional npm package is a client SDK for calling your hosted mock endpoints, not desktop software.",
+  },
+  {
     question: "Can I connect an agent to MockAgent over MCP?",
     answer:
       "Yes. Create a workspace toolset and use its hosted, stateless MCP HTTP endpoint. Authentication can use a workspace API key or an open URL token. MCP calls share the mock execution engine, quotas, and execution logs.",
@@ -240,10 +245,12 @@ const faqs = [
 ];
 
 export const metadata: Metadata = {
-  title: "AI Agent Mock Tools, MCP & Regression Testing",
+  title: "Cloud SaaS for AI Agent Mock Tools, MCP & Testing",
   description:
-    "Mock AI agent tools, connect via MCP, compare API specs, test known prompt-injection markers, and run regression suites.",
+    "MockAgent is cloud-based SaaS for AI agent tool testing. Use it in your browser to build mocks, connect over MCP, and run regression tests—no desktop download or installation required.",
   keywords: [
+    "cloud-based SaaS for AI agent testing",
+    "browser-based AI agent testing",
     "AI agent tool mocking",
     "MCP server for AI agents",
     "agent regression testing",
@@ -262,16 +269,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "https://mockagent.online/",
-    title: "MockAgent | AI Agent Mock Tools, MCP & Testing",
+    title: "MockAgent | Cloud SaaS for AI Agent Testing",
     description:
-      "Mock AI agent tools, connect via MCP, compare API specs, test known prompt-injection markers, and run repeatable regressions.",
+      "Cloud-based SaaS for AI agent tool testing. Build mocks and run regressions in your browser—no desktop download required.",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "MockAgent AI agent tool testing" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MockAgent | AI Agent Mock Tools, MCP & Testing",
+    title: "MockAgent | Cloud SaaS for AI Agent Testing",
     description:
-      "Mock AI agent tools, connect via MCP, compare API specs, test known prompt-injection markers, and run repeatable regressions.",
+      "Cloud-based SaaS for AI agent tool testing. Build mocks and run regressions in your browser—no desktop download required.",
     images: ["/opengraph-image"],
   },
 };
@@ -292,9 +299,9 @@ const structuredData = {
       url: "https://mockagent.online/",
       sameAs: ["https://www.linkedin.com/company/145242834/"],
       applicationCategory: "DeveloperApplication",
-      operatingSystem: "Web",
+      operatingSystem: "Web browser",
       description:
-        "Create and validate mock tools, connect agent clients over MCP, compare pasted API specifications, test known untrusted-output markers, and run regression suites.",
+        "Cloud-based SaaS workspace accessed in a web browser, not a desktop application. Create and validate mock tools, connect agent clients over MCP, and run regression suites.",
       featureList: [
         "HTTP mock endpoints and per-tool API-key protection",
         "JSON Schema validation for mock tool calls",
@@ -391,7 +398,7 @@ export default async function HomePage() {
         <div className="relative z-[1] max-w-4xl">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#cbd8cd] bg-white/70 px-3 py-1.5 text-xs font-semibold uppercase text-[#39705b]">
             <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
-            A test bench for AI agent tools
+            Cloud-based SaaS · runs in your browser · no desktop app
           </p>
           <h1 className="max-w-4xl font-serif text-5xl font-medium leading-[1.04] text-[#142c25] sm:text-6xl lg:text-7xl">
             MockAgent
@@ -400,7 +407,7 @@ export default async function HomePage() {
             </span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-[#51645a] sm:text-lg sm:leading-8">
-            Build and import mock tools, connect agent clients over MCP, and test edge cases before production. Run saved regression suites in GitHub Actions and review supported HAR captures as local scenarios—without sending requests to captured hosts.
+            MockAgent is a cloud-based SaaS workspace accessed in your browser—there is no desktop app to download or install. Build and import mock tools, connect agent clients over MCP, test edge cases, and run saved regression suites in GitHub Actions.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -608,7 +615,7 @@ export default async function HomePage() {
               Call your mocks from your code.
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-6 text-[#65776c]">
-              Install the published <code className="rounded bg-[#eef4ed] px-1.5 py-0.5 font-mono text-[#28473a]">trymockagent</code> npm package and call your mock endpoints directly from JavaScript or TypeScript. Pass run IDs, add bearer keys for protected tools, and inspect structured errors when a call needs fixing.
+              MockAgent itself runs in the cloud; no desktop installation is required. The optional <code className="rounded bg-[#eef4ed] px-1.5 py-0.5 font-mono text-[#28473a]">trymockagent</code> npm package is a client SDK for calling your hosted mock endpoints from JavaScript or TypeScript.
             </p>
             <a
               href="https://www.npmjs.com/package/trymockagent"

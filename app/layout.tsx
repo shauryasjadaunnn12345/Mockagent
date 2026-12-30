@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | MockAgent",
   },
   description:
-    "Mock AI agent tools, connect over MCP, import OpenAPI or HAR captures, test edge cases, and run repeatable regression suites with GitHub Actions.",
+    "MockAgent is a cloud-based SaaS workspace for AI agent tool testing. Use it in your browser—no desktop app or installation required.",
   applicationName: "MockAgent",
   keywords: [
     "AI agent testing",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     siteName: "MockAgent",
     title: "MockAgent | AI Agent Tool Mocking, MCP & Testing",
     description:
-      "Build mock tools, connect agents over MCP, import definitions or HAR captures, and run repeatable regression tests.",
+      "Cloud-based SaaS for AI agent tool testing. Build mocks, connect over MCP, and run regression tests in your browser—no desktop download required.",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "MockAgent AI agent tool testing" }],
   },
   twitter: {
